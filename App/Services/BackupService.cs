@@ -90,9 +90,8 @@ public static class BackupService
     }
 
     /// <summary>
-    /// Restores parts of a verified backup. Android/data is restored as the game itself (run-as, which works on the
-    /// patched, debuggable build), so the game owns its files; a plain shell copy there can leave them unwritable
-    /// to the game. Each restored folder is checked against the backup's hashes.
+    /// Restores parts of a verified backup over adb. Android/data is made writable for the game afterwards (the copies
+    /// are owned by the shell). Each restored folder is checked against the backup's hashes.
     /// </summary>
     public static async Task RestoreAsync(BackupRecord record, IReadOnlyList<string> parts, Action<string> progress, CancellationToken token)
     {
@@ -108,7 +107,7 @@ public static class BackupService
             var from = DevicePath.Combine(dir, part.Folder);
             var to = part.Source;
 
-            if (part.Name == DataPart) await RestoreAsGameAsync(from, to);
+            if (part.Name == DataPart) await RestoreDataAsync(from, to);
             else await Adb.ShellAsync($"rm -rf {Q(to)} && mkdir -p {Q(to)} && cp -a {Q(from)}/. {Q(to)}/");
 
             progress($"Checking {part.Name}...");
@@ -120,24 +119,21 @@ public static class BackupService
         }
     }
 
-    private static async Task RestoreAsGameAsync(string from, string to)
+    private static async Task RestoreDataAsync(string from, string to)
     {
-        var pkg = Config.PackageName;
         await DeviceGame.GrantStorageAsync();
-        var inner = $"mkdir -p {Q(to)} && cp -a {Q(from)}/. {Q(to)}/";
-        var asGame = await Adb.ShellRawAsync($"run-as {pkg} sh -c {Q(inner)}");
-        if (asGame.ExitCode != 0)
-        {
-            AppLog.Write($"Restoring data as the game failed ({(asGame.Error + asGame.Output).Trim()}); copying as the shell instead");
-            await Adb.ShellAsync(inner);
-        }
+        // Copied over adb (as the shell). run-as cannot be used: it runs without the game's storage access, so it
+        // cannot even reach /sdcard/Android.
+        await Adb.ShellAsync($"mkdir -p {Q(to)} && cp -a {Q(from)}/. {Q(to)}/");
 
-        // Can the game write there? (Only checkable on a debuggable build; the vanilla game is not.)
-        var probe = DevicePath.Combine(to, ".ember-write-test");
-        var write = await Adb.ShellRawAsync($"run-as {pkg} sh -c {Q($"touch {Q(probe)} && rm {Q(probe)}")}");
-        if (write.ExitCode != 0 && !write.Output.Contains("not debuggable", StringComparison.OrdinalIgnoreCase)
-                                && !write.Error.Contains("not debuggable", StringComparison.OrdinalIgnoreCase))
-            throw new IOException($"The game cannot write its restored data in {to}: {(write.Error + write.Output).Trim()}");
+        // The copies are owned by the shell (group ext_data_rw), which the game is not part of; Android only fixes the
+        // owner of the top folders when the game starts. Let the game read and write what the shell copied in.
+        // Folders the game already owns are left alone (the shell may not change them, and the game can use them).
+        // Nothing else can reach these files: the game's folder itself stays closed to other apps.
+        await Adb.ShellAsync($"find {Q(to)} -mindepth 1 -user shell -exec chmod o+rwX {{}} +");
+        var locked = (await Adb.ShellAsync($"find {Q(to)} -mindepth 1 -user shell ! -perm -o+rw")).Trim();
+        if (locked.Length > 0)
+            throw new IOException($"Some restored files are still not writable by the game, e.g. {locked.Split('\n')[0].Trim()}");
     }
 
     private static async Task WriteManifestAsync(string dir, BackupRecord record)

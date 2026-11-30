@@ -117,9 +117,10 @@ These need a headset session to confirm; the code handles them defensively and l
 
 - The Meta store-app link `oculus.store://link/products?item_id=…` is an unconfirmed URI format. The store item id
   is confirmed (`5138511912885491`); if the link does not open, the installer falls back to the web page.
-- Restoring `Android/data` as the game (`run-as`, possible because the patched build is debuggable, after granting
-  it storage access): the approach is designed for the permission problems that made LimeLoader Installer give up
-  restoring data, but it has not been run on Horizon OS yet.
+- Restoring `Android/data`: copied over adb, then made readable and writable for the game (`chmod -R o+rwX`
+  inside its folder; the copies belong to the shell, and Horizon OS only fixes the owner of the top folders when the
+  game starts). Confirmed on a Quest 3 that the copy and permissions apply; not yet confirmed that the game saves
+  over restored files. (`run-as` does not work for this: it runs without the game's storage access.)
 - Reconnecting after a reboot by switching Wireless debugging on with the granted WRITE_SECURE_SETTINGS and reading
   the new port from logcat (OnDeviceADB's `EnableAdbWiFiAsync`).
 - Polling for the store reinstall while the store is in front: if Horizon OS pauses the installer, the task resumes
