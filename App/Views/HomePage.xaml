@@ -17,6 +17,14 @@
                 <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
                 <VerticalStackLayout x:Name="StatusList" Spacing="6" />
             </Border>
+
+            <Label x:Name="NoticeLabel" TextColor="{StaticResource Light}" LineBreakMode="WordWrap" IsVisible="False" />
+
+            <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
+                <Button x:Name="ConnectButton" Text="Connect headset" Clicked="OnConnect" Margin="0,0,10,10" />
+                <Button x:Name="SetupButton" Text="Run setup" Clicked="OnSetup" Margin="0,0,10,10" />
+                <Button x:Name="RefreshButton" Text="Refresh" Clicked="OnRefresh" Margin="0,0,10,10" />
+            </FlexLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

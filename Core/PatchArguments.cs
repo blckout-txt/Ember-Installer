@@ -21,6 +21,12 @@ public class PatchArguments
 
     public bool IsSplit { get; internal set; }
 
+    /// <summary>
+    /// (ember): a PEM certificate and private key to sign with. Empty (the default) generates a new key per patch,
+    /// as upstream does.
+    /// </summary>
+    public string SigningPem { get; set; } = "";
+
     public PatchArguments(string targetApkPath, string libraryApkPath, string[] extraSplitApkPaths, string outputApkDirectory, string tempDirectory, string melonDataPath, string unityDependenciesPath, AssetRipper.Primitives.UnityVersion? unityVersion, string packageName, bool isSplit)
     {
         TargetApkPath = targetApkPath;

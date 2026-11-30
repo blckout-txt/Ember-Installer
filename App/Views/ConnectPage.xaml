@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmberInstaller.Views.ConnectPage"
+             Title="Connect the headset"
+             BackgroundColor="{StaticResource Dark}">
+    <ScrollView>
+        <VerticalStackLayout Padding="28" Spacing="12" MaximumWidthRequest="720">
+            <Label Text="Connect the headset" FontFamily="InterSemiBold" FontSize="22" TextColor="{StaticResource ExtraLight}" />
+            <Label TextColor="{StaticResource LightGray}" FontSize="14" LineBreakMode="WordWrap"
+                   Text="The installer works through the headset's Wireless debugging. Once: Settings → System → Developer → turn on Wireless debugging, then choose 'Pair device with pairing code'. Enter that pairing port and code here, plus the connection port shown on the Wireless debugging screen (a different number)." />
+            <Button x:Name="OpenSettingsButton" Text="Open developer settings" Clicked="OnOpenSettings" HorizontalOptions="Start" />
+
+            <Label Text="Address" TextColor="{StaticResource MidGray}" />
+            <Entry x:Name="HostEntry" Text="127.0.0.1" Keyboard="Url" />
+            <Label Text="Pairing port" TextColor="{StaticResource MidGray}" />
+            <Entry x:Name="PairPortEntry" Keyboard="Numeric" Placeholder="e.g. 37123" />
+            <Label Text="Pairing code" TextColor="{StaticResource MidGray}" />
+            <Entry x:Name="CodeEntry" Keyboard="Numeric" Placeholder="6 digits" />
+            <Label Text="Connection port" TextColor="{StaticResource MidGray}" />
+            <Entry x:Name="ConnectPortEntry" Keyboard="Numeric" Placeholder="e.g. 41567" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button x:Name="PairButton" Text="Pair and connect" Clicked="OnPair" />
+                <Button x:Name="ConnectButton" Text="Connect only" Clicked="OnConnect" />
+            </HorizontalStackLayout>
+            <ActivityIndicator x:Name="Busy" IsRunning="False" HorizontalOptions="Start" />
+            <Label x:Name="StatusLabel" TextColor="{StaticResource LightGray}" LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

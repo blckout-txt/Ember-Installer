@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 	<application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:label="Ember Installer" />
 
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<!-- Granted over ADB by OnDeviceADB (pm grant) after the first connection, never by a prompt: they let the app
+	     switch Wireless debugging on and read its new port after a reboot, so it can reconnect by itself. -->
+	<uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+	<uses-permission android:name="android.permission.READ_LOGS" tools:ignore="ProtectedPermissions" />
 </manifest>

@@ -12,7 +12,7 @@ using Org.BouncyCastle.OpenSsl;
 
 namespace MelonLoader.Installer.Core.PatchSteps;
 
-internal class GenerateCertificate : IPatchStep
+public class GenerateCertificate : IPatchStep
 {
     private const string FALLBACK_CERT = @"-----BEGIN CERTIFICATE-----
 MIICNTCCAZ6gAwIBAgIUeXP9Gyg714ZW2GVMXKbZzAKZIhEwDQYJKoZIhvcNAQEL
@@ -46,8 +46,32 @@ IAE6kTSMMHC6bVbrbS/CC8hRW8m7yD3LUa1EjFJmRWXsCQ==
 
     public bool Run(Patcher patcher)
     {
-        patcher.Logger.Log("Generating certificate");
+        // (ember): a caller-supplied key makes every patched build share one signature, so a patched game can be
+        // replaced by a newer patched build without uninstalling it, and cached builds stay interchangeable.
+        if (!string.IsNullOrWhiteSpace(patcher.Args.SigningPem))
+        {
+            patcher.Logger.Log("Using the provided signing key");
+            patcher.Info.PemData = patcher.Args.SigningPem;
+            return true;
+        }
 
+        patcher.Logger.Log("Generating certificate");
+        string? pem = CreatePem();
+        if (pem == null)
+        {
+            patcher.Logger.Log("Generation failed, using fallback");
+            patcher.Info.PemData = FALLBACK_CERT;
+            return true;
+        }
+
+        patcher.Info.PemData = pem;
+        patcher.Logger.Log("Done");
+        return true;
+    }
+
+    /// <summary>(ember): a new self-signed certificate and key, PEM-encoded (null if generation failed).</summary>
+    public static string? CreatePem()
+    {
         RsaKeyPairGenerator kpg = new();
         kpg.Init(new KeyGenerationParameters(SecureRandom.GetInstance("SHA256PRNG"), 1024));
 
@@ -72,21 +96,13 @@ IAE6kTSMMHC6bVbrbS/CC8hRW8m7yD3LUa1EjFJmRWXsCQ==
         X509Certificate certificate = certificateGenerator.Generate(signatureFactory);
 
         if (certificate == null)
-        {
-            patcher.Logger.Log("Generation failed, using fallback");
-            patcher.Info.PemData = FALLBACK_CERT;
-            return true;
-        }
+            return null;
 
         using StringWriter stringWriter = new();
         PemWriter pemWriter = new(stringWriter);
 
         pemWriter.WriteObject(new Org.BouncyCastle.Utilities.IO.Pem.PemObject("CERTIFICATE", certificate.GetEncoded()));
         pemWriter.WriteObject(keyPair.Private);
-        patcher.Info.PemData = stringWriter.ToString();
-
-        patcher.Logger.Log("Done");
-
-        return true;
+        return stringWriter.ToString();
     }
 }
