@@ -25,47 +25,48 @@ public static class ModInstaller
         var config = Game.Config;
         var extract = Path.Combine(FileSystem.CacheDirectory, "mod-extract");
         if (Directory.Exists(extract)) Directory.Delete(extract, true);
+        Directory.CreateDirectory(extract);
 
-        ModZipLayout.Plan plan;
+        List<InstallTarget> files;
         using (var zip = ZipFile.OpenRead(modZip))
         {
-            plan = ModZipLayout.Map(zip.Entries.Select(e => e.FullName), config);
-            foreach (var target in plan.Files)
+            var plan = ModZipLayout.Map(zip.Entries.Select(e => e.FullName), config);
+            foreach (var ignored in plan.Ignored) AppLog.Write($"  (not installed: {ignored})");
+            files = interopOnly
+                ? plan.Files.Where(f => !f.RelativePath.StartsWith(config.LimeLoader.ModsDirectory + "/", StringComparison.Ordinal)).ToList()
+                : plan.Files.ToList();
+            if (files.Count == 0) return files;
+
+            // Only what is installed is extracted, so the staging folder holds exactly that
+            progress($"Unpacking {files.Count} files...");
+            foreach (var target in files)
             {
+                token.ThrowIfCancellationRequested();
                 var local = Path.Combine(extract, target.RelativePath.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(local)!);
                 zip.GetEntry(target.EntryName)!.ExtractToFile(local);
             }
         }
 
-        foreach (var ignored in plan.Ignored) AppLog.Write($"  (not installed: {ignored})");
-
-        var files = interopOnly
-            ? plan.Files.Where(f => !f.RelativePath.StartsWith(config.LimeLoader.ModsDirectory + "/", StringComparison.Ordinal)).ToList()
-            : plan.Files.ToList();
-        if (files.Count == 0) return files;
-
-        // Files the last install had that this release dropped
-        if (!interopOnly)
-        {
-            foreach (var removed in InstallManifest.Removed(Current, files.Select(f => f.RelativePath)))
-            {
-                await Adb.ShellAsync($"rm -f {DevicePath.Quote(DevicePath.Combine(config.LimeBase, removed))}");
-                AppLog.Write($"Removed {removed} (not in {release.ModVersionText})");
-            }
-        }
-
         var installed = new List<InstalledFile>();
-        int done = 0;
         foreach (var target in files)
         {
-            token.ThrowIfCancellationRequested();
-            progress($"Installing {target.RelativePath} ({++done}/{files.Count})");
             var local = Path.Combine(extract, target.RelativePath.Replace('/', Path.DirectorySeparatorChar));
-            await Adb.ShellAsync($"mkdir -p {DevicePath.Quote(target.DevicePath[..target.DevicePath.LastIndexOf('/')])}");
-            await Adb.PushAsync(local, target.DevicePath);
             installed.Add(new InstalledFile(target.RelativePath, await ReleaseService.Sha256Async(local), new FileInfo(local).Length));
         }
+
+        // One push of the whole tree to a staging folder next to Lime Loader's (same storage), then one shell command
+        // that moves it into place: the interop folder is swapped whole, the rest moved file by file
+        var staging = DevicePath.Combine(config.DeviceStorage, "staging");
+        token.ThrowIfCancellationRequested();
+        await Adb.ShellAsync($"rm -rf {DevicePath.Quote(staging)} && mkdir -p {DevicePath.Quote(config.DeviceStorage)}");
+        progress($"Copying {files.Count} files to the headset...");
+        await Adb.PushAsync(extract, staging);
+
+        List<string> removed = interopOnly ? [] : InstallManifest.Removed(Current, files.Select(f => f.RelativePath)).ToList();
+        foreach (var path in removed) AppLog.Write($"Removing {path} (not in {release.ModVersionText})");
+        progress("Moving the files into place...");
+        await Adb.ShellAsync(StagedInstall.MoveCommand(files, removed, staging, config));
 
         // Check what landed on the headset
         progress("Checking the installed files...");

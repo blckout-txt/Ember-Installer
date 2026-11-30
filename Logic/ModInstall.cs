@@ -137,3 +137,43 @@ public static class PatchCache
         }
     }
 }
+
+/// <summary>
+/// Installing from a staging folder: the files are pushed to the headset in one go, then one shell command moves them
+/// into place. The interop assemblies always come as a complete set for one game build, so their folder is swapped
+/// whole (the old set removed, the new one renamed in); other files are moved one by one so nothing else in Mods is
+/// touched. Staging must be on the same storage as Lime Loader's folder, so a move is a rename.
+/// </summary>
+public static class StagedInstall
+{
+    public static string MoveCommand(IReadOnlyList<InstallTarget> files, IEnumerable<string> removedRelativePaths,
+        string staging, GameConfig config)
+    {
+        string Q(string p) => DevicePath.Quote(p);
+        static string Parent(string p) => p[..p.LastIndexOf('/')];
+        var interopPrefix = config.LimeLoader.Il2CppAssembliesDirectory.TrimEnd('/') + "/";
+        bool swapInterop = files.Any(f => f.RelativePath.StartsWith(interopPrefix, StringComparison.Ordinal));
+
+        var commands = new List<string> { "set -e" };
+        foreach (var removed in removedRelativePaths)
+            if (!(swapInterop && removed.StartsWith(interopPrefix, StringComparison.Ordinal)))
+                commands.Add($"rm -f {Q(DevicePath.Combine(config.LimeBase, removed))}");
+
+        if (swapInterop)
+        {
+            var target = config.Il2CppAssembliesPath;
+            commands.Add($"rm -rf {Q(target)}");
+            commands.Add($"mkdir -p {Q(Parent(target))}");
+            commands.Add($"mv {Q(DevicePath.Combine(staging, interopPrefix.TrimEnd('/')))} {Q(target)}");
+        }
+
+        var others = files.Where(f => !(swapInterop && f.RelativePath.StartsWith(interopPrefix, StringComparison.Ordinal))).ToList();
+        foreach (var dir in others.Select(f => Parent(f.DevicePath)).Distinct(StringComparer.Ordinal))
+            commands.Add($"mkdir -p {Q(dir)}");
+        foreach (var file in others)
+            commands.Add($"mv -f {Q(DevicePath.Combine(staging, file.RelativePath))} {Q(file.DevicePath)}");
+
+        commands.Add($"rm -rf {Q(staging)}");
+        return string.Join("; ", commands);
+    }
+}

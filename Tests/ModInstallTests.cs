@@ -101,4 +101,41 @@ public class ModInstallTests
         };
         Assert.Equal([keys[0], keys[3], "junk"], PatchCache.Stale(keys, "p.q", "1.0.6", "k1").ToArray());
     }
+
+    private static string Q(string p) => DevicePath.Quote(p);
+
+    [Fact]
+    public void StagedInstallSwapsTheInteropFolderWholeAndMovesOtherFiles()
+    {
+        var plan = ModZipLayout.Map(
+        [
+            "Mods/Ember.dll",
+            "MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll",
+            "MelonLoader/Il2CppAssemblies/Il2CppADVR.dll",
+            "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg",
+        ], Config);
+        var command = StagedInstall.MoveCommand(plan.Files, ["Mods/Old.dll", "MelonLoader/Il2CppAssemblies/Gone.dll"], "/sdcard/EmberInstaller/staging", Config);
+        var steps = command.Split("; ");
+
+        Assert.Equal("set -e", steps[0]);
+        // The interop set is replaced as a folder: no per-file moves or removals inside it
+        Assert.Contains($"rm -rf {Q($"{Base}/MelonLoader/Il2CppAssemblies")}", steps);
+        Assert.Contains($"mv {Q("/sdcard/EmberInstaller/staging/MelonLoader/Il2CppAssemblies")} {Q($"{Base}/MelonLoader/Il2CppAssemblies")}", steps);
+        Assert.DoesNotContain(steps, s => s.Contains("Assembly-CSharp.dll") || s.Contains("Gone.dll"));
+        // Other files are moved individually, so other mods in Mods/ stay
+        Assert.Contains($"mv -f {Q("/sdcard/EmberInstaller/staging/Mods/Ember.dll")} {Q($"{Base}/Mods/Ember.dll")}", steps);
+        Assert.Contains($"mv -f {Q("/sdcard/EmberInstaller/staging/MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg")} {Q($"{Base}/MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg")}", steps);
+        Assert.DoesNotContain(steps, s => s.StartsWith("rm -rf") && s.Contains("/Mods"));
+        Assert.Contains($"rm -f {Q($"{Base}/Mods/Old.dll")}", steps);
+        Assert.Equal($"rm -rf {Q("/sdcard/EmberInstaller/staging")}", steps[^1]);
+    }
+
+    [Fact]
+    public void StagedInstallWithoutInteropLeavesTheInteropFolderAlone()
+    {
+        var plan = ModZipLayout.Map(["Mods/Ember.dll"], Config);
+        var command = StagedInstall.MoveCommand(plan.Files, [], "/sdcard/EmberInstaller/staging", Config);
+        Assert.DoesNotContain("Il2CppAssemblies", command);
+        Assert.Contains($"mv -f {Q("/sdcard/EmberInstaller/staging/Mods/Ember.dll")} {Q($"{Base}/Mods/Ember.dll")}", command);
+    }
 }
