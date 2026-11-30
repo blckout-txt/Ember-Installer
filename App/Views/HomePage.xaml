@@ -18,10 +18,17 @@
                 <VerticalStackLayout x:Name="StatusList" Spacing="6" />
             </Border>
 
-            <Label x:Name="NoticeLabel" TextColor="{StaticResource Light}" LineBreakMode="WordWrap" IsVisible="False" />
+            <VerticalStackLayout x:Name="NoticePanel" IsVisible="False" Spacing="8">
+                <Label x:Name="NoticeLabel" TextColor="{StaticResource Light}" LineBreakMode="WordWrap" />
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Keep playing modded" Clicked="OnKeepModded" />
+                    <Button Text="Switch to the unmodded game" Clicked="OnSwitchVanilla" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
 
             <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
                 <Button x:Name="ConnectButton" Text="Connect headset" Clicked="OnConnect" Margin="0,0,10,10" />
+                <Button x:Name="StartupButton" Text="Perform startup task" Clicked="OnStartup" Margin="0,0,10,10" />
                 <Button x:Name="SetupButton" Text="Run setup" Clicked="OnSetup" Margin="0,0,10,10" />
                 <Button x:Name="RefreshButton" Text="Refresh" Clicked="OnRefresh" Margin="0,0,10,10" />
             </FlexLayout>
