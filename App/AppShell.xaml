@@ -15,5 +15,11 @@
         <Tab Title="Home" Icon="{mi:Fluent Home24}" Route="HomePage">
             <ShellContent ContentTemplate="{DataTemplate views:HomePage}" />
         </Tab>
+        <Tab Title="Settings" Icon="{mi:Fluent Settings24}" Route="SettingsPage">
+            <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}" />
+        </Tab>
+        <Tab Title="Logs" Icon="{mi:Fluent DocumentText24}" Route="LogsPage">
+            <ShellContent ContentTemplate="{DataTemplate views:LogsPage}" />
+        </Tab>
     </TabBar>
 </Shell>

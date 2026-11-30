@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmberInstaller.Views.LogsPage"
+             BackgroundColor="{StaticResource Dark}">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="24" RowSpacing="12">
+        <Label Text="Logs" FontFamily="InterSemiBold" FontSize="24" TextColor="{StaticResource ExtraLight}" />
+        <Border Grid.Row="1" Stroke="{StaticResource Primary}" BackgroundColor="#120D0B" Padding="10">
+            <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+            <ScrollView x:Name="LogScroll">
+                <Label x:Name="LogLabel" FontSize="12" TextColor="{StaticResource LightGray}" LineBreakMode="CharacterWrap" />
+            </ScrollView>
+        </Border>
+        <HorizontalStackLayout Grid.Row="2" Spacing="10">
+            <Button Text="Refresh" Clicked="OnRefresh" />
+            <Button Text="Share" Clicked="OnShare" />
+        </HorizontalStackLayout>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmberInstaller.Views.SettingsPage"
+             BackgroundColor="{StaticResource Dark}">
+    <ScrollView>
+        <VerticalStackLayout Padding="28" Spacing="14" MaximumWidthRequest="720">
+            <Label Text="Settings" FontFamily="InterSemiBold" FontSize="24" TextColor="{StaticResource ExtraLight}" />
+
+            <Label Text="Startup task" FontFamily="InterSemiBold" TextColor="{StaticResource Light}" />
+            <Label x:Name="LaunchLabel" TextColor="{StaticResource LightGray}" />
+            <Slider x:Name="LaunchSlider" Minimum="10" Maximum="30" ValueChanged="OnLaunchChanged" />
+            <Label FontSize="12" TextColor="{StaticResource MidGray}" LineBreakMode="WordWrap"
+                   Text="How long the reinstalled store game runs so it can sign in to Meta before it is closed. Make it longer if the game has not reached its main menu by then." />
+            <HorizontalStackLayout Spacing="10">
+                <Switch x:Name="PromptSwitch" Toggled="OnPromptToggled" />
+                <Label Text="Offer the startup task after the headset restarts" VerticalOptions="Center" TextColor="{StaticResource LightGray}" />
+            </HorizontalStackLayout>
+
+            <Label Text="Updates" FontFamily="InterSemiBold" TextColor="{StaticResource Light}" />
+            <HorizontalStackLayout Spacing="10">
+                <Switch x:Name="UpdatesSwitch" Toggled="OnUpdatesToggled" />
+                <Label Text="Check for updates when the app opens" VerticalOptions="Center" TextColor="{StaticResource LightGray}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="10">
+                <Switch x:Name="PrereleaseSwitch" Toggled="OnPrereleaseToggled" />
+                <Label Text="Include pre-releases" VerticalOptions="Center" TextColor="{StaticResource LightGray}" />
+            </HorizontalStackLayout>
+
+            <Label Text="Backups" FontFamily="InterSemiBold" TextColor="{StaticResource Light}" />
+            <Label x:Name="RetentionLabel" TextColor="{StaticResource LightGray}" />
+            <Stepper x:Name="RetentionStepper" Minimum="1" Maximum="20" Increment="1" ValueChanged="OnRetentionChanged" />
+            <Label FontSize="12" TextColor="{StaticResource MidGray}" LineBreakMode="WordWrap"
+                   Text="Older verified backups beyond this are deleted after a new backup is verified. The newest verified backup is always kept." />
+
+            <Label Text="Maintenance" FontFamily="InterSemiBold" TextColor="{StaticResource Light}" />
+            <FlexLayout Wrap="Wrap">
+                <Button Text="Re-run setup" Clicked="OnRerunSetup" Margin="0,0,10,10" />
+                <Button Text="Restore a backup" Clicked="OnRestore" Margin="0,0,10,10" />
+                <Button Text="Clear cache" Clicked="OnClearCache" Margin="0,0,10,10" />
+                <Button Text="View logs" Clicked="OnViewLogs" Margin="0,0,10,10" />
+                <Button Text="Forget headset connection" Clicked="OnForget" Margin="0,0,10,10" />
+            </FlexLayout>
+            <Label x:Name="StatusLabel" TextColor="{StaticResource LightGray}" LineBreakMode="WordWrap" />
+
+            <Label x:Name="AboutLabel" FontSize="12" TextColor="{StaticResource MidGray}" LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
