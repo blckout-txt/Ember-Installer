@@ -18,6 +18,11 @@
                 <VerticalStackLayout x:Name="StatusList" Spacing="6" />
             </Border>
 
+            <HorizontalStackLayout x:Name="UpdatePanel" IsVisible="False" Spacing="10">
+                <Label x:Name="UpdateLabel" TextColor="{StaticResource ExtraLight}" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                <Button Text="Update" Clicked="OnUpdate" />
+            </HorizontalStackLayout>
+
             <VerticalStackLayout x:Name="NoticePanel" IsVisible="False" Spacing="8">
                 <Label x:Name="NoticeLabel" TextColor="{StaticResource Light}" LineBreakMode="WordWrap" />
                 <HorizontalStackLayout Spacing="10">

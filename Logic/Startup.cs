@@ -61,3 +61,33 @@ public static class StartupDecisions
         : latestRelease == Compatibility.Supported ? ModUpdateDecision.UpdateMod
         : ModUpdateDecision.Unsupported;
 }
+
+public enum UpdateKind
+{
+    /// <summary>The installed mod and Lime Loader are the latest.</summary>
+    UpToDate,
+
+    /// <summary>A newer mod release for the same Lime Loader: reinstall the mod files only.</summary>
+    ModOnly,
+
+    /// <summary>The newer release needs a different Lime Loader: re-patch the game (cache invalidated), then the mod.</summary>
+    LoaderAndMod,
+
+    /// <summary>A newer release exists but does not support the installed game build.</summary>
+    Incompatible,
+}
+
+public static class UpdatePlanner
+{
+    public static UpdateKind Plan(string installedModVersion, string installedLimeLoaderVersion, ReleaseManifest latest,
+        long gameVersionCode, string gameLibIl2CppSha512)
+    {
+        bool newerMod = !SemVersion.TryParse(installedModVersion, out var mod) || latest.ModVersion > mod;
+        bool otherLoader = !SemVersion.TryParse(installedLimeLoaderVersion, out var lime) || latest.LimeLoaderVersion != lime;
+        if (!newerMod && !otherLoader) return UpdateKind.UpToDate;
+        // Never move to an older mod release, whatever its Lime Loader
+        if (SemVersion.TryParse(installedModVersion, out var installed) && latest.ModVersion < installed) return UpdateKind.UpToDate;
+        if (CompatibilityCheck.Check(latest, gameVersionCode, gameLibIl2CppSha512) != Compatibility.Supported) return UpdateKind.Incompatible;
+        return otherLoader ? UpdateKind.LoaderAndMod : UpdateKind.ModOnly;
+    }
+}

@@ -30,6 +30,30 @@ public partial class HomePage : ContentPage
 
         await RefreshAsync();
         await OfferStartupTaskAsync();
+        await CheckUpdatesAsync(force: false);
+    }
+
+    private async Task CheckUpdatesAsync(bool force)
+    {
+        try
+        {
+            var available = await UpdateService.CheckAsync(force);
+            UpdatePanel.IsVisible = available != null && available.Kind != Logic.UpdateKind.Incompatible;
+            if (available != null)
+                UpdateLabel.Text = available.Kind == Logic.UpdateKind.LoaderAndMod
+                    ? $"{Game.Config.ModName} {available.Release.Manifest.ModVersionText} is out, with Lime Loader {available.Release.Manifest.LimeLoaderVersionText} (the game is re-patched)."
+                    : $"{Game.Config.ModName} {available.Release.Manifest.ModVersionText} is out.";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Update check failed: " + ex.Message);
+        }
+    }
+
+    private async void OnUpdate(object? sender, EventArgs e)
+    {
+        TaskPage.Next = ("Update", UpdateFlow.CreateRunner, true);
+        await Shell.Current.GoToAsync(nameof(TaskPage));
     }
 
     /// <summary>The app opened after a reboot without the notification being used: ask here (Run / Snooze / Skip).</summary>
@@ -87,7 +111,11 @@ public partial class HomePage : ContentPage
         await Shell.Current.GoToAsync(nameof(TaskPage));
     }
 
-    private async void OnRefresh(object? sender, EventArgs e) => await RefreshAsync();
+    private async void OnRefresh(object? sender, EventArgs e)
+    {
+        await RefreshAsync();
+        await CheckUpdatesAsync(force: true);
+    }
 
     private async Task RefreshAsync()
     {
