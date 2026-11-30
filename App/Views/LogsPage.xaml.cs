@@ -21,6 +21,15 @@ public partial class LogsPage : ContentPage
 
     private void OnRefresh(object? sender, EventArgs e) => Load();
 
-    private async void OnShare(object? sender, EventArgs e) =>
-        await Share.Default.RequestAsync(new ShareFileRequest("Ember Installer log", new ShareFile(AppLog.FilePath)));
+    private async void OnShare(object? sender, EventArgs e)
+    {
+        try
+        {
+            await Share.Default.RequestAsync(new ShareFileRequest("Ember Installer log", new ShareFile(AppLog.FilePath)));
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Could not share the log: " + ex.Message);
+        }
+    }
 }

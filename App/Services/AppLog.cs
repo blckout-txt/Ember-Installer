@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace EmberInstaller.Services;
 
-/// <summary>The installer's log: a file in app storage (rotated at 2 MB) plus a live feed for the UI.</summary>
+/// <summary>The installer's log: a file in app storage (rotated at 2 MB), logcat, and a live feed for the UI.</summary>
 public static class AppLog
 {
     private const long MaxBytes = 2 * 1024 * 1024;
@@ -31,6 +31,10 @@ public static class AppLog
             }
         }
 
+#if ANDROID
+        // Also to logcat (tag EmberInstaller), so a log survives when the app cannot be opened to share it
+        Android.Util.Log.Info("EmberInstaller", message);
+#endif
         Recent.Enqueue(line);
         while (Recent.Count > 500) Recent.TryDequeue(out _);
         Line?.Invoke(line);

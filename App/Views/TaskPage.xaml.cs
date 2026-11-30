@@ -92,6 +92,12 @@ public partial class TaskPage : ContentPage
             if (state.Status == RunStatus.Done) ProgressLabel.Text = "Finished.";
             Show(state);
         }
+        catch (Exception ex)
+        {
+            ProgressLabel.Text = "The task stopped: " + ex.Message;
+            AppLog.Write("Task stopped: " + ex);
+            RunButton.Text = "Retry";
+        }
         finally
         {
             _running = false;
@@ -110,7 +116,19 @@ public partial class TaskPage : ContentPage
 
     private async void OnRestore(object? sender, EventArgs e)
     {
-        var plan = await Recovery.PlanAsync();
+        Recovery.Plan? plan;
+        try
+        {
+            // Listing backups reads the headset, so it fails when the headset is not connected
+            plan = await Recovery.PlanAsync();
+        }
+        catch (Exception ex)
+        {
+            ProgressLabel.Text = "Could not read the backups: " + ex.Message;
+            AppLog.Write("Restore: could not read the backups: " + ex);
+            return;
+        }
+
         if (plan == null)
         {
             await DisplayAlert("No backup", "There is no verified backup to restore yet.", "OK");
