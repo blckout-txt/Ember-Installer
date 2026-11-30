@@ -13,8 +13,8 @@
 
 		<ApplicationTitle>Ember Installer</ApplicationTitle>
 		<ApplicationId>com.blckout.emberinstaller</ApplicationId>
-		<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>0.1.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<!-- Wireless debugging (which OnDeviceADB connects through) needs Android 11 -->
 		<SupportedOSPlatformVersion>30.0</SupportedOSPlatformVersion>
