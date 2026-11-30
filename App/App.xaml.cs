@@ -1,14 +1,11 @@
-﻿namespace MelonLoader.Installer.App;
+namespace EmberInstaller;
 
 public partial class App : Application
 {
-	public App()
-	{
-		InitializeComponent();
-
-        Current!.UserAppTheme = AppTheme.Dark;
-		UserAppTheme = AppTheme.Dark;
-
+    public App()
+    {
+        InitializeComponent();
+        UserAppTheme = AppTheme.Dark;
         MainPage = new AppShell();
-	}
+    }
 }

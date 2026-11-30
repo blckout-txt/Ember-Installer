@@ -1,21 +1,23 @@
-# LimeLoader Installer
+# Ember Installer
 
-LimeLoader Installer patches and signs ARM64 Android Unity IL2CPP APKs with the LimeLoader runtime. The Android app runs on the headset. The Windows app connects to the headset through Android Debug Bridge (ADB). [Installer releases](https://github.com/Lime-Loader/LimeLoaderInstaller/releases) · [LimeLoader](https://github.com/Lime-Loader/LimeLoader)
+An on-headset installer and maintenance app for **Ancient Dungeon VR** on Meta Quest and the
+[Ember](https://github.com/blckout-txt/Ember) mod. It runs on the headset, talks to it through
+[OnDeviceADB](https://github.com/DanTheMan827/OnDeviceADB), patches the game with
+[Lime Loader](https://github.com/Lime-Loader/LimeLoader) and installs Ember releases from
+[Ember-releases](https://github.com/blckout-txt/Ember-releases).
 
-## Patch a game
+Everything game-specific is in [`App/Resources/Raw/gameconfig.json`](App/Resources/Raw/gameconfig.json).
 
-1. Back up the game's saves before replacing the installed package. Open the installer and grant the requested permissions. On Windows, select the connected ADB device.
-2. Select the game and choose **Patch** to use the released loader. To install a locally built loader, choose **Patch with Custom melon_data.zip** and select the payload.
-3. Follow the installer prompts to replace the original package. Launch the patched game and leave it open during first-time assembly generation. With a payload that supports on-headset generation, restart the game when its loader log reports **Interop assemblies are ready**.
+Ember Installer is a fork of [LimeLoader Installer](https://github.com/Lime-Loader/LimeLoaderInstaller).
 
-The installer also accepts local Unity dependencies and can restore a backed-up APK with **Restore Unpatched APK**. The loader documents the mod, cache and log locations. [Game directory layout](https://github.com/Lime-Loader/LimeLoader#patch-and-run-a-game)
+## Credits
 
-## Source and licensing
-
-The .NET MAUI interface is in `App/`. APK patching, manifest editing, alignment and signing are in `Core/`. [GPL-3.0 license](LICENSE)
+The .NET MAUI app is in `App/`, the installer's logic in `Logic/` (unit-tested in `Tests/`). APK patching, manifest editing, alignment and signing are in `Core/`, from LimeLoader Installer. Ember Installer is distributed under the [GPL-3.0 license](LICENSE); third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 | Component | Contribution |
 | --- | --- |
+| [LimeLoader Installer](https://github.com/Lime-Loader/LimeLoaderInstaller) | The project this is forked from: the patcher in `Core/` and the app's original design ([GPL-3.0](LICENSE)) |
+| [OnDeviceADB](https://github.com/DanTheMan827/OnDeviceADB) | ADB on the headset ([Apache 2.0](https://github.com/DanTheMan827/OnDeviceADB/blob/master/LICENSE)) |
 | [ReVanced Manager](https://github.com/ReVanced/revanced-manager) | Interface design inspiration |
 | [Inter](https://fonts.google.com/specimen/Inter) | Interface typeface, distributed under the [Open Font License](https://openfontlicense.org/) |
 | [ADB](https://developer.android.com/tools/releases/platform-tools) and [AAPT2](https://developer.android.com/tools/aapt2) | Android tools distributed under the Android SDK License Agreement |

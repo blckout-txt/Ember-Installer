@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace MelonLoader.Installer.App.Utils;
+namespace EmberInstaller.Utils;
 
 internal static class Extensions
 {

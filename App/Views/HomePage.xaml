@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EmberInstaller.Views.HomePage"
+             BackgroundColor="{StaticResource Dark}">
+    <ScrollView>
+        <VerticalStackLayout Padding="28" Spacing="14" MaximumWidthRequest="720">
+            <HorizontalStackLayout Spacing="14">
+                <Image Source="emberlogo.png" HeightRequest="56" WidthRequest="56" />
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label x:Name="TitleLabel" FontFamily="InterSemiBold" FontSize="24" TextColor="{StaticResource ExtraLight}" />
+                    <Label x:Name="SubtitleLabel" FontSize="14" TextColor="{StaticResource MidGray}" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <Border Stroke="{StaticResource Primary}" StrokeThickness="1" Padding="16" BackgroundColor="#1F1714">
+                <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
+                <VerticalStackLayout x:Name="StatusList" Spacing="6" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

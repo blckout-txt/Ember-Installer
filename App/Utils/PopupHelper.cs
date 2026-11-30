@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Maui.Core;
 
-namespace MelonLoader.Installer.App.Utils;
+namespace EmberInstaller.Utils;
 
 public static class PopupHelper
 {

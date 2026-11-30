@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything here is plain .NET with no Android or MAUI dependencies, so it is unit-tested on any machine
+       (Tests/). The app supplies the device side through small interfaces. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EmberInstaller.Logic</RootNamespace>
+  </PropertyGroup>
+
+</Project>

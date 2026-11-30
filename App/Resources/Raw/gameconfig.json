@@ -1,0 +1,38 @@
+{
+  "gameName": "Ancient Dungeon VR",
+  "packageName": "de.erthu.ancientdungeonfull",
+  "modName": "Ember",
+
+  "store": {
+    "itemId": "5138511912885491",
+    "webUrl": "https://www.meta.com/experiences/ancient-dungeon/5138511912885491/",
+    "appUris": [
+      "oculus.store://link/products?item_id=5138511912885491"
+    ]
+  },
+
+  "releases": {
+    "owner": "blckout-txt",
+    "repository": "Ember-releases",
+    "modAsset": "{mod}-{version}-quest.zip",
+    "loaderAsset": "limeloader-{version}-quest.zip",
+    "manifestAsset": "release.json"
+  },
+
+  "limeLoader": {
+    "baseDirectory": "/sdcard/MelonLoader/{package}",
+    "modsDirectory": "Mods",
+    "il2CppAssembliesDirectory": "MelonLoader/Il2CppAssemblies",
+    "generatorConfigFile": "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg",
+    "latestLogFile": "MelonLoader/Latest.log",
+    "readyLogLines": [ "Interop assemblies are up to date.", "Interop assemblies are ready." ],
+    "failedLogLines": [ "Assembly generation failed." ]
+  },
+
+  "gameData": {
+    "dataDirectory": "/sdcard/Android/data/{package}",
+    "obbDirectory": "/sdcard/Android/obb/{package}"
+  },
+
+  "deviceStorage": "/sdcard/EmberInstaller"
+}
